@@ -177,7 +177,7 @@
     </div>
   </div>
 <script src="https://jsdelivr.net"></script>
-  <script>
+ <script>
     const WCA_CLIENT_ID = "q_Wggb_JP7mu6XqANW6xfH7y20C-nOjbu0Nzl4gx1a0";
     const REDIRECT_URI = window.location.origin + window.location.pathname;
 
@@ -293,8 +293,7 @@
     document.getElementById("wcaLogoutBtn").onclick = () => {
       currentUser = null; localStorage.removeItem("scv_wca_user"); updateAccountUI();
     };
-
-    ["youSelect", "themSelect"].forEach(id => {
+   ["youSelect", "themSelect"].forEach(id => {
       const sel = document.getElementById(id);
       cubes.forEach((c, i) => {
         const opt = document.createElement("option");
