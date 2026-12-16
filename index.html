@@ -3,10 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Speedcube Values - Verified WCA Trading</title>
+  <title>Speedcube Values - Login & Verified WCA Trading</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; background: #121212; color: white; margin: 0; padding: 0; }
+
+    /* FULL-SCREEN LOGIN GATE */
+    #authGate {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: radial-gradient(circle at top, #1b2e1e 0%, #0d0d0f 70%);
+    }
+    .auth-card {
+      background: #1a1a1e; border: 1px solid #333; border-radius: 16px;
+      padding: 32px 26px; width: 100%; max-width: 420px; text-align: center;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.65);
+    }
+    .auth-card h1 { margin: 0 0 6px 0; font-size: 26px; }
+    .auth-sub { color: #a1a1aa; font-size: 14px; margin-bottom: 22px; }
+    .big-input {
+      width: 100%; padding: 14px 16px; margin-bottom: 12px; border-radius: 10px;
+      background: #25252b; border: 1px solid #3f3f46; color: white; font-size: 16px;
+    }
+    .big-input:focus { outline: none; border-color: #4caf50; }
+    .auth-btn {
+      width: 100%; padding: 13px; border-radius: 10px; border: none;
+      font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-primary { background: #2e7d32; color: white; }
+    .btn-primary:hover { background: #388e3c; }
+    .divider { border-top: 1px solid #333; margin: 20px 0 14px; position: relative; }
+    .divider span { background: #1a1a1e; padding: 0 10px; color: #888; font-size: 12px; position: relative; top: -9px; }
+    .btn-google { background: #ffffff; color: #1f1f1f; }
+    .btn-google:hover { background: #f1f1f1; }
+    .btn-wca { background: #1565c0; color: #ffffff; }
+    .btn-wca:hover { background: #1976d2; }
+    .btn-guest { background: #2a2a30; color: #d4d4d8; border: 1px solid #444; }
+    .btn-guest:hover { background: #35353d; }
+    .register-line { margin-top: 20px; font-size: 14px; color: #bbb; }
+    .register-link { font-weight: bold; text-decoration: underline; color: #4ade80; cursor: pointer; }
+
+    /* MAIN APP */
+    #mainApp { display: none; }
     .navbar { display: flex; align-items: center; justify-content: space-between; background: #1a1a1a; padding: 12px 20px; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 100; }
     .nav-left { display: flex; align-items: center; }
     .burger { cursor: pointer; display: flex; flex-direction: column; gap: 5px; margin-right: 16px; padding: 8px; background: none; border: none; }
@@ -26,7 +64,6 @@
 
     .page { display: none; padding: 20px; max-width: 900px; margin: 0 auto; text-align: center; }
     .page.active { display: block; }
-
     .hero { background: #1a1a1a; border: 1px solid #333; border-radius: 14px; padding: 30px 20px; margin-top: 20px; }
     .verified-badge { display: inline-block; background: #1b5e20; color: #a5d6a7; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; margin-bottom: 12px; }
     .trust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-top: 20px; text-align: left; }
@@ -34,8 +71,8 @@
 
     .container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
     .box { background: #1e1e1e; padding: 20px; border-radius: 10px; width: 320px; border: 1px solid #333; }
-    select, input, button.action-btn { width: 100%; padding: 10px; margin-top: 10px; border-radius: 5px; font-size: 15px; }
-    input, select { background: #2a2a2a; color: white; border: 1px solid #444; }
+    select, input.app-input, button.action-btn { width: 100%; padding: 10px; margin-top: 10px; border-radius: 5px; font-size: 15px; }
+    input.app-input, select { background: #2a2a2a; color: white; border: 1px solid #444; }
     button.action-btn { background: #4caf50; color: white; border: none; cursor: pointer; font-weight: bold; }
     button.action-btn:hover { background: #45a049; }
 
@@ -53,167 +90,232 @@
     .tier-flagship { background: #6a1b9a; color: #f3e5f5; }
     .tier-mid { background: #1565c0; color: #e3f2fd; }
     .tier-budget { background: #424242; color: #eee; }
-
     .trade-post { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 15px; margin-top: 15px; text-align: left; line-height: 1.6; }
   </style>
 </head>
 <body>
-  <div class="navbar">
-    <div class="nav-left">
-      <button class="burger" id="burgerBtn" aria-label="Menu"><span></span><span></span><span></span></button>
-      <div class="brand">Speedcube Values</div>
-    </div>
-    <button class="acc-pill" id="navAccBtn" style="background:#1565c0; border-color:#42a5f5;">Sign in with WCA</button>
-  </div>
 
-  <div class="overlay" id="overlay"></div>
-  <div class="sidebar" id="sidebar">
-    <div class="sidebar-header"><span>Menu</span><button class="close-btn" id="closeBtn">&times;</button></div>
-    <button class="nav-item active" data-page="home">Home</button>
-    <button class="nav-item" data-page="calculator">Value Calculator</button>
-    <button class="nav-item" data-page="values">Values</button>
-    <button class="nav-item" data-page="trading">Trading</button>
-    <button class="nav-item" data-page="chat">Global Chat</button>
-    <button class="nav-item" data-page="account">WCA Account</button>
-  </div>
+  <!-- LOGIN / REGISTER GATE -->
+  <div id="authGate">
+    <div class="auth-card">
+      <h1 id="authTitle">Speedcube Values</h1>
+      <p class="auth-sub" id="authSubtitle">Sign in to access verified cube trading &amp; global chat</p>
 
-  <div id="home" class="page active">
-    <div class="hero">
-      <div class="verified-badge">&#10003; 100% Real Retail-Based Values &amp; WCA OAuth Verified</div>
-      <h1>Fair Speedcube Trading, Backed by Real Prices</h1>
-      <p style="color:#ccc; max-width:600px; margin:10px auto 20px; line-height:1.6;">
-        No made-up hype numbers or lowball traps. Every value is based on official cube store prices and real hardware tiers—and traders sign in directly with the official <strong>World Cube Association</strong> authorization page.
-      </p>
-      <button class="action-btn" style="max-width:240px;" id="goCalcBtn">Open Trade Calculator</button>
-    </div>
+      <input type="text" id="authUser" class="big-input" placeholder="Username">
+      <input type="password" id="authPass" class="big-input" placeholder="Password">
+      <div id="authMsg" style="font-size:13px; color:#ef9a9a; min-height:18px; margin-bottom:4px;"></div>
 
-    <div class="trust-grid">
-      <div class="trust-card">
-        <h3>1. Official Store Pricing</h3>
-        <p style="color:#bbb; font-size:14px;">Values match real retail costs—so a $15 base spring cube never gets falsely hyped to match a $30–$40 MagLev flagship.</p>
-      </div>
-      <div class="trust-card">
-        <h3>2. Official WCA OAuth Login</h3>
-        <p style="color:#bbb; font-size:14px;">Sign in through WorldCubeAssociation.org to prove you own your real WCA ID in Global Chat and Trading.</p>
-      </div>
-      <div class="trust-card">
-        <h3>3. Instant W / F / L Math</h3>
-        <p style="color:#bbb; font-size:14px;">Compare 3x3s, 2x2s, lubes, and timers in seconds so you never get pressured into a bad deal.</p>
+      <button class="auth-btn btn-primary" id="authSubmitBtn">Log In</button>
+
+      <div class="divider"><span>OR CONTINUE WITH</span></div>
+
+      <button class="auth-btn btn-google" id="googleLoginBtn">G &nbsp; Sign in with Google</button>
+      <button class="auth-btn btn-wca" id="wcaLoginBtn">Sign in with WCA</button>
+      <button class="auth-btn btn-guest" id="guestLoginBtn">Sign as guest</button>
+
+      <div class="register-line" id="registerPrompt">
+        Don't have an account? <span class="register-link" id="toggleRegisterBtn">Register now</span>
       </div>
     </div>
   </div>
-
-  <div id="calculator" class="page">
-    <h1>W / F / L Trade Calculator</h1>
-    <p style="color:#aaa; font-size:13px;">Click any added item to remove it</p>
-    <div class="container">
-      <div class="box">
-        <h2>Your Offer</h2>
-        <select id="youSelect"></select>
-        <button class="action-btn" id="addYouBtn">+ Add Item</button>
-        <div class="list" id="youList"></div>
-        <h3>Total Value: $<span id="youTotal">0</span></h3>
+  <!-- MAIN APP (UNLOCKS AFTER LOGIN) -->
+  <div id="mainApp">
+    <div class="navbar">
+      <div class="nav-left">
+        <button class="burger" id="burgerBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="brand">Speedcube Values</div>
       </div>
-      <div class="box">
-        <h2>Their Offer</h2>
-        <select id="themSelect"></select>
-        <button class="action-btn" id="addThemBtn">+ Add Item</button>
-        <div class="list" id="themList"></div>
-        <h3>Total Value: $<span id="themTotal">0</span></h3>
-      </div>
+      <button class="acc-pill" id="navAccBtn">Account</button>
     </div>
-    <button class="action-btn" id="resetBtn" style="max-width:320px; background:#555; margin-top:15px;">Reset Trade</button>
-    <div id="verdict" class="result">Add items to compare!</div>
-  </div>
 
-  <div id="values" class="page">
-    <h1>Official Cube, Lube &amp; Timer Values</h1>
-    <input type="text" id="searchBox" placeholder="Search 3x3, 2x2, lube, timer..." style="max-width:400px;">
-    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px;" id="catFilters">
-      <button class="acc-pill verified" data-cat="All">All</button>
-      <button class="acc-pill" data-cat="3x3">3x3</button>
-      <button class="acc-pill" data-cat="2x2">2x2</button>
-      <button class="acc-pill" data-cat="Lube">Lubes</button>
-      <button class="acc-pill" data-cat="Timer">Timers</button>
+    <div class="overlay" id="overlay"></div>
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header"><span>Menu</span><button class="close-btn" id="closeBtn">&times;</button></div>
+      <button class="nav-item active" data-page="home">Home</button>
+      <button class="nav-item" data-page="calculator">Value Calculator</button>
+      <button class="nav-item" data-page="values">Values</button>
+      <button class="nav-item" data-page="trading">Trading</button>
+      <button class="nav-item" data-page="chat">Global Chat</button>
+      <button class="nav-item" id="logoutMenuBtn" style="color:#ff8a80;">Log Out</button>
     </div>
-    <div class="grid" id="valuesGrid"></div>
-  </div>
 
-  <div id="trading" class="page">
-    <h1>Community Trade Posts</h1>
-    <div class="box" style="margin:0 auto; width:100%; max-width:500px;">
-      <h3>Post a New Trade</h3>
-      <p id="postAsLabel" style="font-size:13px; color:#aaa; margin:4px 0;">Posting as: Guest (Sign in with WCA for verified badge)</p>
-      <input type="text" id="postHave" placeholder="What you have (e.g., GAN V100 MagLev UV)">
-      <input type="text" id="postWant" placeholder="What you want (e.g., Tornado V3 Pioneer + DNM-37)">
-      <button class="action-btn" id="postBtn">Post Trade</button>
-    </div>
-    <div id="tradeFeed" style="max-width:600px; margin:20px auto;"></div>
-  </div>
-
-  <div id="chat" class="page">
-    <h1>Live Cuber Global Chat</h1>
-    <p id="chatAsLabel" style="font-size:13px; color:#aaa;">Chatting as: Guest (Sign in with WCA for verified badge)</p>
-    <div class="box" style="margin:15px auto; width:100%; max-width:600px; text-align:left;">
-      <div id="chatMessages" style="height:320px; overflow-y:auto; background:#141414; border:1px solid #333; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
-        <div style="color:#888; font-size:13px;">Connecting to live global chat...</div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="chatInput" placeholder="Type a message or trade offer..." style="margin-top:0;">
-        <button class="action-btn" id="chatSendBtn" style="width:110px; margin-top:0;">Send</button>
+    <div id="home" class="page active">
+      <div class="hero">
+        <div class="verified-badge">&#10003; Real Store Prices &amp; WCA OAuth Verified</div>
+        <h1>Fair Speedcube Trading</h1>
+        <p style="color:#ccc; max-width:580px; margin:10px auto 20px; line-height:1.6;">
+          Every cube, lube, and timer value matches real store prices and hardware tiers—no fake hype or lowballs.
+        </p>
+        <button class="action-btn" style="max-width:240px;" id="goCalcBtn">Open Trade Calculator</button>
       </div>
     </div>
-  </div>
 
-  <div id="account" class="page">
-    <h1>Sign in with WCA</h1>
-    <div class="box" style="margin:20px auto; width:100%; max-width:420px;">
-      <p style="color:#bbb; font-size:14px; line-height:1.5;">
-        Click below to authorize through the official <strong>World Cube Association</strong> login page.
-      </p>
-      <button class="action-btn" id="wcaOAuthBtn" style="background:#1565c0;">Sign in with WCA</button>
-      <div id="wcaStatus" style="margin-top:15px; font-size:14px;"></div>
-      <button class="action-btn" id="wcaLogoutBtn" style="background:#b71c1c; display:none; margin-top:12px;">Sign Out</button>
+    <div id="calculator" class="page">
+      <h1>W / F / L Trade Calculator</h1>
+      <p style="color:#aaa; font-size:13px;">Click any item to remove it</p>
+      <div class="container">
+        <div class="box">
+          <h2>Your Offer</h2>
+          <select id="youSelect"></select>
+          <button class="action-btn" id="addYouBtn">+ Add Item</button>
+          <div class="list" id="youList"></div>
+          <h3>Total: $<span id="youTotal">0</span></h3>
+        </div>
+        <div class="box">
+          <h2>Their Offer</h2>
+          <select id="themSelect"></select>
+          <button class="action-btn" id="addThemBtn">+ Add Item</button>
+          <div class="list" id="themList"></div>
+          <h3>Total: $<span id="themTotal">0</span></h3>
+        </div>
+      </div>
+      <button class="action-btn" id="resetBtn" style="max-width:320px; background:#555; margin-top:15px;">Reset Trade</button>
+      <div id="verdict" class="result">Add items to compare!</div>
+    </div>
+
+    <div id="values" class="page">
+      <h1>Official Values</h1>
+      <input type="text" id="searchBox" class="app-input" placeholder="Search 3x3, 2x2, lube, timer..." style="max-width:400px;">
+      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px;" id="catFilters">
+        <button class="acc-pill verified" data-cat="All">All</button>
+        <button class="acc-pill" data-cat="3x3">3x3</button>
+        <button class="acc-pill" data-cat="2x2">2x2</button>
+        <button class="acc-pill" data-cat="Lube">Lubes</button>
+        <button class="acc-pill" data-cat="Timer">Timers</button>
+      </div>
+      <div class="grid" id="valuesGrid"></div>
+    </div>
+
+    <div id="trading" class="page">
+      <h1>Community Trade Posts</h1>
+      <div class="box" style="margin:0 auto; width:100%; max-width:500px;">
+        <h3>Post a Trade</h3>
+        <input type="text" id="postHave" class="app-input" placeholder="What you have">
+        <input type="text" id="postWant" class="app-input" placeholder="What you want">
+        <button class="action-btn" id="postBtn">Post Trade</button>
+      </div>
+      <div id="tradeFeed" style="max-width:600px; margin:20px auto;"></div>
+    </div>
+
+    <div id="chat" class="page">
+      <h1>Live Global Chat</h1>
+      <div class="box" style="margin:15px auto; width:100%; max-width:600px; text-align:left;">
+        <div id="chatMessages" style="height:300px; overflow-y:auto; background:#141414; border:1px solid #333; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;"></div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="chatInput" class="app-input" placeholder="Type a message..." style="margin-top:0;">
+          <button class="action-btn" id="chatSendBtn" style="width:110px; margin-top:0;">Send</button>
+        </div>
+      </div>
     </div>
   </div>
-<script defer src="https://jsdelivr.net"></script>
- <script>
+
+  <script defer src="https://jsdelivr.net"></script>
+  <script>
     const WCA_CLIENT_ID = "q_Wggb_JP7mu6XqANW6xfH7y20C-nOjbu0Nzl4gx1a0";
     const REDIRECT_URI = window.location.origin + window.location.pathname;
+    let isRegisterMode = false;
+    let currentUser = JSON.parse(localStorage.getItem("scv_active_user") || "null");
+
+    function enterApp(user) {
+      currentUser = user;
+      localStorage.setItem("scv_active_user", JSON.stringify(user));
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      const pill = document.getElementById("navAccBtn");
+      pill.textContent = user.wca ? user.name + " (" + user.wca + ")" : user.name;
+      pill.classList.toggle("verified", Boolean(user.wca));
+    }
+
+    function logoutApp() {
+      currentUser = null;
+      localStorage.removeItem("scv_active_user");
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("authGate").style.display = "flex";
+    }
+
+    document.getElementById("toggleRegisterBtn").onclick = () => {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById("authTitle").textContent = isRegisterMode ? "Create Account" : "Speedcube Values";
+      document.getElementById("authSubmitBtn").textContent = isRegisterMode ? "Register Account" : "Log In";
+      document.getElementById("registerPrompt").innerHTML = isRegisterMode
+        ? 'Already have an account? <span class="register-link" id="toggleRegisterBtn">Log in</span>'
+        : 'Don\'t have an account? <span class="register-link" id="toggleRegisterBtn">Register now</span>';
+      document.getElementById("toggleRegisterBtn").onclick = arguments.callee;
+    };
+
+    document.getElementById("authSubmitBtn").onclick = () => {
+      const u = document.getElementById("authUser").value.trim();
+      const p = document.getElementById("authPass").value.trim();
+      const msg = document.getElementById("authMsg");
+      if (!u || !p) { msg.textContent = "Enter both username and password."; return; }
+      const users = JSON.parse(localStorage.getItem("scv_users") || "{}");
+      if (isRegisterMode) {
+        if (users[u]) { msg.textContent = "Username already taken."; return; }
+        users[u] = p;
+        localStorage.setItem("scv_users", JSON.stringify(users));
+        enterApp({ name: u, wca: null });
+      } else {
+        if (!users[u] || users[u] !== p) { msg.textContent = "Invalid username or password."; return; }
+        enterApp({ name: u, wca: null });
+      }
+    };
+
+    document.getElementById("googleLoginBtn").onclick = () => {
+      const email = prompt("Enter your Google Name or Gmail to continue:");
+      if (email && email.trim()) enterApp({ name: email.trim(), wca: null });
+    };
+
+    document.getElementById("guestLoginBtn").onclick = () => enterApp({ name: "Guest Trader", wca: null });
+
+    document.getElementById("wcaLoginBtn").onclick = () => {
+      const domain = ["www", "worldcubeassociation", "org"].join(".");
+      window.location.href = "https://" + domain + "/oauth/authorize?client_id=" + encodeURIComponent(WCA_CLIENT_ID) + "&response_type=token&scope=public&redirect_uri=" + encodeURIComponent(REDIRECT_URI);
+    };
+
+    async function checkWcaReturn() {
+      if (!window.location.hash.includes("access_token=")) return;
+      const token = new URLSearchParams(window.location.hash.substring(1)).get("access_token");
+      history.replaceState(null, "", window.location.pathname);
+      try {
+        const domain = ["www", "worldcubeassociation", "org"].join(".");
+        const res = await fetch("https://" + domain + "/api/v0/me", { headers: { Authorization: "Bearer " + token } });
+        const data = await res.json();
+        const me = data.me || data;
+        enterApp({ name: me.name, wca: me.wca_id || "Unranked" });
+      } catch (e) {
+        document.getElementById("authMsg").textContent = "WCA login failed. Try again.";
+      }
+    }
 
     const cubes = [
       { name: "GAN 15 MagLev UV", cat: "3x3", value: 65, tier: "Flagship", demand: "10/10" },
-      { name: "MoYu Weilong WRM V10 (Ball-Core UV)", cat: "3x3", value: 45, tier: "Flagship", demand: "10/10" },
-      { name: "X-Man Tornado V3 Pioneer UV", cat: "3x3", value: 43, tier: "Flagship", demand: "10/10" },
+      { name: "MoYu Weilong WRM V10 UV", cat: "3x3", value: 45, tier: "Flagship", demand: "10/10" },
+      { name: "Tornado V3 Pioneer UV", cat: "3x3", value: 43, tier: "Flagship", demand: "10/10" },
       { name: "GAN V100 MagLev UV", cat: "3x3", value: 40, tier: "Flagship", demand: "9/10" },
-      { name: "GAN 356 i Carry E (Smart)", cat: "3x3", value: 35, tier: "Smart Cube", demand: "6/10" },
+      { name: "GAN 356 i Carry E", cat: "3x3", value: 35, tier: "Smart", demand: "6/10" },
       { name: "GAN V100 Leap", cat: "3x3", value: 30, tier: "Mid-Range", demand: "8/10" },
-      { name: "X-Man XT3 V1 Flagship UV", cat: "3x3", value: 25, tier: "Mid-Range", demand: "7/10" },
-      { name: "MoYu AoLong V5 (Base Magnetic)", cat: "3x3", value: 15, tier: "Budget", demand: "3/10" },
-      { name: "MoYu RS3M V5 (Standard)", cat: "3x3", value: 10, tier: "Budget", demand: "8/10" },
+      { name: "X-Man XT3 V1 UV", cat: "3x3", value: 25, tier: "Mid-Range", demand: "7/10" },
+      { name: "MoYu AoLong V5 (Base)", cat: "3x3", value: 15, tier: "Budget", demand: "3/10" },
+      { name: "MoYu RS3M V5", cat: "3x3", value: 10, tier: "Budget", demand: "8/10" },
       { name: "GAN 251 M Pro", cat: "2x2", value: 33, tier: "Flagship", demand: "10/10" },
       { name: "GAN 251 M Leap", cat: "2x2", value: 28, tier: "Flagship", demand: "8/10" },
       { name: "YJ MGC 2x2 Elite", cat: "2x2", value: 22, tier: "Mid-Range", demand: "8/10" },
-      { name: "MoYu WeiPo WR S (Magnetic)", cat: "2x2", value: 20, tier: "Mid-Range", demand: "7/10" },
+      { name: "MoYu WeiPo WR S", cat: "2x2", value: 20, tier: "Mid-Range", demand: "7/10" },
       { name: "QiYi MS 2x2", cat: "2x2", value: 8, tier: "Budget", demand: "6/10" },
-      { name: "Cubicle DNM-37 (10ml)", cat: "Lube", value: 10, tier: "Speed Lube", demand: "10/10" },
-      { name: "SpeedCubeShop Martian (10ml)", cat: "Lube", value: 10, tier: "Speed Lube", demand: "9/10" },
-      { name: "Cubicle Silicone Weight 3 (10cc)", cat: "Lube", value: 8, tier: "Core Lube", demand: "8/10" },
-      { name: "MoYu V1 / V2 Lube (5ml)", cat: "Lube", value: 5, tier: "Standard Lube", demand: "6/10" },
-      { name: "QiYi M2 Silicone Lube (3ml)", cat: "Lube", value: 4, tier: "Budget Lube", demand: "7/10" },
-      { name: "SpeedStacks G5 Pro Timer", cat: "Timer", value: 40, tier: "WCA Official", demand: "10/10" },
-      { name: "GAN Smart Timer (Bluetooth)", cat: "Timer", value: 35, tier: "Smart Timer", demand: "9/10" },
+      { name: "Cubicle DNM-37", cat: "Lube", value: 10, tier: "Speed", demand: "10/10" },
+      { name: "SCS Martian", cat: "Lube", value: 10, tier: "Speed", demand: "9/10" },
+{ name: "Cubicle Weight 3", cat: "Lube", value: 8, tier: "Core", demand: "8/10" },
+      { name: "MoYu V1/V2 Lube", cat: "Lube", value: 5, tier: "Standard", demand: "6/10" },
+      { name: "QiYi M2 Lube", cat: "Lube", value: 4, tier: "Budget", demand: "7/10" },
+      { name: "SpeedStacks G5 Timer", cat: "Timer", value: 40, tier: "WCA", demand: "10/10" },
+      { name: "GAN Smart Timer", cat: "Timer", value: 35, tier: "Smart", demand: "9/10" },
       { name: "MoYu Smart Timer", cat: "Timer", value: 25, tier: "Mid-Range", demand: "7/10" },
-      { name: "QiYi Timer (Standard)", cat: "Timer", value: 12, tier: "Budget", demand: "6/10" },
+      { name: "QiYi Timer", cat: "Timer", value: 12, tier: "Budget", demand: "6/10" },
       { name: "YJ Pocket Timer", cat: "Timer", value: 10, tier: "Budget", demand: "5/10" }
     ];
 
     let youItems = [], themItems = [], activeCategory = "All";
-    let currentUser = JSON.parse(localStorage.getItem("scv_wca_user") || "null");
-    let tradePosts = [
-      { user: "Max Park", wca: "2012PARK01", have: "GAN V100 MagLev UV", want: "Tornado V3 Pioneer UV" },
-      { user: "Guest Trader", wca: null, have: "MoYu AoLong V5 (Base) + QiYi Timer", want: "GAN V100 MagLev UV" }
-    ];
+    let tradePosts = [{ user: "Max Park", wca: "2012PARK01", have: "GAN V100 MagLev UV", want: "Tornado V3 Pioneer UV" }];
 
     function toggleMenu() {
       document.getElementById("sidebar").classList.toggle("open");
@@ -222,99 +324,36 @@
     document.getElementById("burgerBtn").onclick = toggleMenu;
     document.getElementById("closeBtn").onclick = toggleMenu;
     document.getElementById("overlay").onclick = toggleMenu;
+    document.getElementById("logoutMenuBtn").onclick = () => { toggleMenu(); logoutApp(); };
+    document.getElementById("navAccBtn").onclick = logoutApp;
 
-    function openTab(pageId) {
+    function openTab(id) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
-      document.getElementById(pageId).classList.add("active");
+      document.querySelectorAll(".nav-item[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === id));
+      document.getElementById(id).classList.add("active");
     }
-    document.querySelectorAll(".nav-item").forEach(btn => {
-      btn.onclick = function() { openTab(this.dataset.page); toggleMenu(); };
-    });
+    document.querySelectorAll(".nav-item[data-page]").forEach(b => b.onclick = function() { openTab(this.dataset.page); toggleMenu(); });
     document.getElementById("goCalcBtn").onclick = () => openTab("calculator");
-    document.getElementById("navAccBtn").onclick = () => openTab("account");
 
-    function updateAccountUI() {
-      const pill = document.getElementById("navAccBtn");
-      const status = document.getElementById("wcaStatus");
-      const logoutBtn = document.getElementById("wcaLogoutBtn");
-      const postLabel = document.getElementById("postAsLabel");
-      const chatLabel = document.getElementById("chatAsLabel");
-
-      if (currentUser) {
-        pill.textContent = currentUser.name + " (" + currentUser.wca + ")";
-        pill.classList.add("verified");
-        pill.style.background = "";
-        pill.style.borderColor = "";
-        status.textContent = "Verified WCA Account: " + currentUser.name + " (" + currentUser.wca + ")";
-        status.style.color = "#a5d6a7";
-        logoutBtn.style.display = "block";
-        postLabel.textContent = "Posting as: " + currentUser.name + " (WCA Verified: " + currentUser.wca + ")";
-        chatLabel.textContent = "Chatting as: " + currentUser.name + " [Verified WCA: " + currentUser.wca + "]";
-      } else {
-        pill.textContent = "Sign in with WCA";
-        pill.classList.remove("verified");
-        pill.style.background = "#1565c0";
-        pill.style.borderColor = "#42a5f5";
-        status.textContent = "Not signed in yet.";
-        status.style.color = "#aaa";
-        logoutBtn.style.display = "none";
-        postLabel.textContent = "Posting as: Guest (Sign in with WCA for verified badge)";
-        chatLabel.textContent = "Chatting as: Guest (Sign in with WCA for verified badge)";
-      }
-    }
-
-    document.getElementById("wcaOAuthBtn").onclick = () => {
-      const domain = ["www", "worldcubeassociation", "org"].join(".");
-      window.location.href = "https://" + domain + "/oauth/authorize?client_id=" + encodeURIComponent(WCA_CLIENT_ID) + "&response_type=token&scope=public&redirect_uri=" + encodeURIComponent(REDIRECT_URI);
-    };
-
-    async function checkWcaOAuthReturn() {
-      if (!window.location.hash.includes("access_token=")) return;
-      const params = new URLSearchParams(window.location.hash.substring(1));
-      const token = params.get("access_token");
-      history.replaceState(null, "", window.location.pathname);
-      const status = document.getElementById("wcaStatus");
-      status.style.color = "#fff"; status.textContent = "Verifying WCA authorization...";
-      openTab("account");
-      try {
-        const domain = ["www", "worldcubeassociation", "org"].join(".");
-        const res = await fetch("https://" + domain + "/api/v0/me", { headers: { Authorization: "Bearer " + token } });
-        if (!res.ok) throw new Error("Failed");
-        const data = await res.json();
-        currentUser = { name: data.me.name, wca: data.me.wca_id || "Unranked" };
-        localStorage.setItem("scv_wca_user", JSON.stringify(currentUser));
-        updateAccountUI();
-      } catch (e) {
-        status.style.color = "#ef9a9a"; status.textContent = "WCA authorization failed. Please try again.";
-      }
-    }
-
-    document.getElementById("wcaLogoutBtn").onclick = () => {
-      currentUser = null; localStorage.removeItem("scv_wca_user"); updateAccountUI();
-    };
-   ["youSelect", "themSelect"].forEach(id => {
-      const sel = document.getElementById(id);
+    ["youSelect", "themSelect"].forEach(id => {
+      const s = document.getElementById(id);
       cubes.forEach((c, i) => {
-        const opt = document.createElement("option");
-        opt.value = i; opt.textContent = "[" + c.cat + "] " + c.name + " ($" + c.value + ")";
-        sel.appendChild(opt);
+        const o = document.createElement("option"); o.value = i; o.textContent = "[" + c.cat + "] " + c.name + " ($" + c.value + ")"; s.appendChild(o);
       });
     });
-
-    function renderList(id, arr, side) {
-      const el = document.getElementById(id); el.textContent = "";
-      arr.forEach((item, i) => {
-        const row = document.createElement("div"); row.className = "list-item";
-        row.textContent = "• [" + item.cat + "] " + item.name + " ($" + item.value + ")";
-        row.onclick = () => { (side === "you" ? youItems : themItems).splice(i, 1); updateUI(); };
-        el.appendChild(row);
-      });
-    }
 
     function updateUI() {
+      ["you", "them"].forEach(side => {
+        const list = side === "you" ? youItems : themItems;
+        const el = document.getElementById(side + "List"); el.textContent = "";
+        list.forEach((item, i) => {
+          const r = document.createElement("div"); r.className = "list-item";
+          r.textContent = "• " + item.name + " ($" + item.value + ")";
+          r.onclick = () => { list.splice(i, 1); updateUI(); };
+          el.appendChild(r);
+        });
+      });
       const y = youItems.reduce((a, b) => a + b.value, 0), t = themItems.reduce((a, b) => a + b.value, 0);
-      renderList("youList", youItems, "you"); renderList("themList", themItems, "them");
       document.getElementById("youTotal").textContent = y; document.getElementById("themTotal").textContent = t;
       const v = document.getElementById("verdict");
       if (!y && !t) { v.className = "result"; v.textContent = "Add items to compare!"; return; }
@@ -327,81 +366,67 @@
     document.getElementById("addThemBtn").onclick = () => { themItems.push(cubes[document.getElementById("themSelect").value]); updateUI(); };
     document.getElementById("resetBtn").onclick = () => { youItems = []; themItems = []; updateUI(); };
 
-    document.querySelectorAll("#catFilters button").forEach(btn => {
-      btn.onclick = function() {
-        document.querySelectorAll("#catFilters button").forEach(b => b.classList.remove("verified"));
-        this.classList.add("verified"); activeCategory = this.dataset.cat; renderValues();
-      };
+    document.querySelectorAll("#catFilters button").forEach(b => b.onclick = function() {
+      document.querySelectorAll("#catFilters button").forEach(x => x.classList.remove("verified"));
+      this.classList.add("verified"); activeCategory = this.dataset.cat; renderValues();
     });
 
     function renderValues() {
-      const q = document.getElementById("searchBox").value.toLowerCase(), grid = document.getElementById("valuesGrid");
-      grid.textContent = "";
+      const q = document.getElementById("searchBox").value.toLowerCase(), g = document.getElementById("valuesGrid"); g.textContent = "";
       cubes.filter(c => (activeCategory === "All" || c.cat === activeCategory) && c.name.toLowerCase().includes(q)).forEach(c => {
         const card = document.createElement("div"); card.className = "card";
-        const badge = document.createElement("span");
-        badge.className = "badge " + (c.tier === "Flagship" || c.tier === "WCA Official" ? "tier-flagship" : c.tier === "Mid-Range" || c.tier === "Smart Cube" || c.tier === "Smart Timer" ? "tier-mid" : "tier-budget");
-        badge.textContent = c.cat + " • " + c.tier;
+        const tag = document.createElement("span"); tag.className = "badge"; tag.textContent = c.cat + " • " + c.tier;
         const title = document.createElement("h3"); title.style.margin = "6px 0"; title.textContent = c.name;
-        const val = document.createElement("div"); val.textContent = "Real Value: $" + c.value;
-        const dem = document.createElement("div"); dem.style.color = "#aaa"; dem.style.fontSize = "14px"; dem.textContent = "Demand: " + c.demand;
-        card.appendChild(badge); card.appendChild(title); card.appendChild(val); card.appendChild(dem);
-        grid.appendChild(card);
+        const val = document.createElement("div"); val.textContent = "Value: $" + c.value;
+        const dem = document.createElement("div"); dem.style.color = "#aaa"; dem.style.fontSize = "13px"; dem.textContent = "Demand: " + c.demand;
+        card.appendChild(tag); card.appendChild(title); card.appendChild(val); card.appendChild(dem);
+        g.appendChild(card);
       });
     }
     document.getElementById("searchBox").onkeyup = renderValues;
 
     function renderTrades() {
-      const feed = document.getElementById("tradeFeed"); feed.textContent = "";
+      const f = document.getElementById("tradeFeed"); f.textContent = "";
       tradePosts.forEach(p => {
         const d = document.createElement("div"); d.className = "trade-post";
-        const header = document.createElement("div"); header.style.marginBottom = "6px"; header.style.fontWeight = "bold";
-        header.textContent = p.user + (p.wca ? " [Verified WCA: " + p.wca + "]" : "");
-        const body = document.createElement("div"); body.textContent = "Have: " + p.have + "  |  Want: " + p.want;
-        d.appendChild(header); d.appendChild(body); feed.appendChild(d);
+        d.textContent = p.user + (p.wca ? " [Verified WCA: " + p.wca + "]" : "") + " — Have: " + p.have + " | Want: " + p.want;
+        f.appendChild(d);
       });
     }
-
     document.getElementById("postBtn").onclick = () => {
       const h = document.getElementById("postHave").value.trim(), w = document.getElementById("postWant").value.trim();
       if (!h || !w) return;
-      tradePosts.unshift({ user: currentUser ? currentUser.name : "Guest Trader", wca: currentUser ? currentUser.wca : null, have: h, want: w });
+      tradePosts.unshift({ user: currentUser.name, wca: currentUser.wca, have: h, want: w });
       document.getElementById("postHave").value = ""; document.getElementById("postWant").value = ""; renderTrades();
     };
 
-    const p1 = "https://" + ["gun-manhattan", "herokuapp", "com"].join(".") + "/gun";
-    const p2 = "https://" + ["peer", "wallie", "io"].join(".") + "/gun";
-    const gun = Gun([p1, p2]);
-    const chatRoom = gun.get("speedcube_values_global_chat_v1");
-    const seenMsgs = new Set();
-
-    chatRoom.map().on((msg, id) => {
-      if (!msg || !msg.text || seenMsgs.has(id)) return;
-      seenMsgs.add(id);
-      const box = document.getElementById("chatMessages");
-      if (box.firstElementChild && box.firstElementChild.textContent.includes("Connecting")) box.textContent = "";
-      const row = document.createElement("div");
-      row.style.background = "#222"; row.style.padding = "8px 12px"; row.style.borderRadius = "8px";
-      row.style.borderLeft = msg.wca ? "3px solid #4caf50" : "3px solid #555";
-      const meta = document.createElement("div"); meta.style.fontSize = "12px"; meta.style.fontWeight = "bold";
-      meta.style.color = msg.wca ? "#a5d6a7" : "#bbb";
-      meta.textContent = msg.user + (msg.wca ? " [Verified WCA: " + msg.wca + "]" : "");
-      const body = document.createElement("div"); body.style.fontSize = "14px"; body.style.marginTop = "3px";
-      body.textContent = msg.text;
-      row.appendChild(meta); row.appendChild(body); box.appendChild(row);
-      box.scrollTop = box.scrollHeight;
+    window.addEventListener("load", () => {
+      if (typeof Gun !== "undefined") {
+        const p1 = "https://" + ["gun-manhattan", "herokuapp", "com"].join(".") + "/gun";
+        const chatRoom = Gun([p1]).get("speedcube_values_global_chat_v1");
+        const seen = new Set();
+        chatRoom.map().on((msg, id) => {
+          if (!msg || !msg.text || seen.has(id)) return;
+          seen.add(id);
+          const box = document.getElementById("chatMessages");
+          const row = document.createElement("div"); row.style.background = "#222"; row.style.padding = "8px 12px"; row.style.borderRadius = "8px";
+          row.textContent = (msg.wca ? "[" + msg.wca + "] " : "") + msg.user + ": " + msg.text;
+          box.appendChild(row); box.scrollTop = box.scrollHeight;
+        });
+        const send = () => {
+          const inp = document.getElementById("chatInput");
+          if (!inp.value.trim()) return;
+          chatRoom.set({ user: currentUser.name, wca: currentUser.wca, text: inp.value.trim() });
+          inp.value = "";
+        };
+        document.getElementById("chatSendBtn").onclick = send;
+        document.getElementById("chatInput").onkeydown = e => { if (e.key === "Enter") send(); };
+      }
     });
 
-    function sendChat() {
-      const input = document.getElementById("chatInput"), text = input.value.trim();
-      if (!text) return;
-      chatRoom.set({ user: currentUser ? currentUser.name : "Guest Trader", wca: currentUser ? currentUser.wca : null, text: text, time: Date.now() });
-      input.value = "";
-    }
-    document.getElementById("chatSendBtn").onclick = sendChat;
-    document.getElementById("chatInput").onkeydown = e => { if (e.key === "Enter") sendChat(); };
-
-    updateAccountUI(); renderValues(); renderTrades(); checkWcaOAuthReturn();
+    renderValues(); renderTrades();
+    if (currentUser) enterApp(currentUser);
+    checkWcaReturn();
   </script>
 </body>
 </html>
