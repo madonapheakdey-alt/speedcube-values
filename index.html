@@ -25,6 +25,9 @@
       background: #25252b; border: 1px solid #3f3f46; color: white; font-size: 16px;
     }
     .big-input:focus { outline: none; border-color: #4caf50; }
+    .forgot-row { text-align: right; margin-top: -6px; margin-bottom: 10px; }
+    .forgot-link { font-size: 12px; color: #a1a1aa; text-decoration: underline; cursor: pointer; }
+    .forgot-link:hover { color: #ffffff; }
     .auth-btn {
       width: 100%; padding: 13px; border-radius: 10px; border: none;
       font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px;
@@ -66,8 +69,6 @@
     .page.active { display: block; }
     .hero { background: #1a1a1a; border: 1px solid #333; border-radius: 14px; padding: 30px 20px; margin-top: 20px; }
     .verified-badge { display: inline-block; background: #1b5e20; color: #a5d6a7; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; margin-bottom: 12px; }
-    .trust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-top: 20px; text-align: left; }
-    .trust-card { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 18px; }
 
     .container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
     .box { background: #1e1e1e; padding: 20px; border-radius: 10px; width: 320px; border: 1px solid #333; }
@@ -86,10 +87,7 @@
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
     .card { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 15px; text-align: left; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 8px; background: #333; }
-    .tier-flagship { background: #6a1b9a; color: #f3e5f5; }
-    .tier-mid { background: #1565c0; color: #e3f2fd; }
-    .tier-budget { background: #424242; color: #eee; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 8px; background: #2b2b33; color: #90caf9; }
     .trade-post { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 15px; margin-top: 15px; text-align: left; line-height: 1.6; }
   </style>
 </head>
@@ -99,10 +97,13 @@
   <div id="authGate">
     <div class="auth-card">
       <h1 id="authTitle">Speedcube Values</h1>
-      <p class="auth-sub" id="authSubtitle">Sign in to access verified cube trading &amp; global chat</p>
+      <p class="auth-sub" id="authSubtitle">Sign in to access verified cube trading &amp; calculator</p>
 
       <input type="text" id="authUser" class="big-input" placeholder="Username">
       <input type="password" id="authPass" class="big-input" placeholder="Password">
+      <div class="forgot-row">
+        <span class="forgot-link" id="forgotBtn">Forgot Password or Username?</span>
+      </div>
       <div id="authMsg" style="font-size:13px; color:#ef9a9a; min-height:18px; margin-bottom:4px;"></div>
 
       <button class="auth-btn btn-primary" id="authSubmitBtn">Log In</button>
@@ -118,7 +119,7 @@
       </div>
     </div>
   </div>
-  <!-- MAIN APP (UNLOCKS AFTER LOGIN) -->
+  <!-- MAIN APP -->
   <div id="mainApp">
     <div class="navbar">
       <div class="nav-left">
@@ -135,7 +136,6 @@
       <button class="nav-item" data-page="calculator">Value Calculator</button>
       <button class="nav-item" data-page="values">Values</button>
       <button class="nav-item" data-page="trading">Trading</button>
-      <button class="nav-item" data-page="chat">Global Chat</button>
       <button class="nav-item" id="logoutMenuBtn" style="color:#ff8a80;">Log Out</button>
     </div>
 
@@ -196,20 +196,8 @@
       </div>
       <div id="tradeFeed" style="max-width:600px; margin:20px auto;"></div>
     </div>
-
-    <div id="chat" class="page">
-      <h1>Live Global Chat</h1>
-      <div class="box" style="margin:15px auto; width:100%; max-width:600px; text-align:left;">
-        <div id="chatMessages" style="height:300px; overflow-y:auto; background:#141414; border:1px solid #333; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;"></div>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="chatInput" class="app-input" placeholder="Type a message..." style="margin-top:0;">
-          <button class="action-btn" id="chatSendBtn" style="width:110px; margin-top:0;">Send</button>
-        </div>
-      </div>
-    </div>
   </div>
 
-  <script defer src="https://jsdelivr.net"></script>
   <script>
     const WCA_CLIENT_ID = "q_Wggb_JP7mu6XqANW6xfH7y20C-nOjbu0Nzl4gx1a0";
     const REDIRECT_URI = window.location.origin + window.location.pathname;
@@ -233,20 +221,46 @@
       document.getElementById("authGate").style.display = "flex";
     }
 
-    document.getElementById("toggleRegisterBtn").onclick = () => {
-      isRegisterMode = !isRegisterMode;
-      document.getElementById("authTitle").textContent = isRegisterMode ? "Create Account" : "Speedcube Values";
-      document.getElementById("authSubmitBtn").textContent = isRegisterMode ? "Register Account" : "Log In";
-      document.getElementById("registerPrompt").innerHTML = isRegisterMode
-        ? 'Already have an account? <span class="register-link" id="toggleRegisterBtn">Log in</span>'
-        : 'Don\'t have an account? <span class="register-link" id="toggleRegisterBtn">Register now</span>';
-      document.getElementById("toggleRegisterBtn").onclick = arguments.callee;
+    function bindRegisterToggle() {
+      const btn = document.getElementById("toggleRegisterBtn");
+      if (!btn) return;
+      btn.onclick = () => {
+        isRegisterMode = !isRegisterMode;
+        document.getElementById("authMsg").textContent = "";
+        document.getElementById("authTitle").textContent = isRegisterMode ? "Create Account" : "Speedcube Values";
+        document.getElementById("authSubmitBtn").textContent = isRegisterMode ? "Register Account" : "Log In";
+        document.getElementById("registerPrompt").innerHTML = isRegisterMode
+          ? 'Already have an account? <span class="register-link" id="toggleRegisterBtn">Log in</span>'
+          : 'Don\'t have an account? <span class="register-link" id="toggleRegisterBtn">Register now</span>';
+        bindRegisterToggle();
+      };
+    }
+    bindRegisterToggle();
+
+    document.getElementById("forgotBtn").onclick = () => {
+      const users = JSON.parse(localStorage.getItem("scv_users") || "{}");
+      const names = Object.keys(users);
+      const msg = document.getElementById("authMsg");
+      if (names.length === 0) {
+        msg.style.color = "#fbbf24";
+        msg.textContent = "No local account saved on this browser yet—click 'Register now' or sign in with WCA.";
+      } else {
+        const lookup = prompt("Enter your username to recover your password (or leave blank to see saved usernames):");
+        if (lookup && users[lookup.trim()]) {
+          msg.style.color = "#4ade80";
+          msg.textContent = "Password for '" + lookup.trim() + "': " + users[lookup.trim()];
+        } else {
+          msg.style.color = "#90caf9";
+          msg.textContent = "Saved usernames on this device: " + names.join(", ");
+        }
+      }
     };
 
     document.getElementById("authSubmitBtn").onclick = () => {
       const u = document.getElementById("authUser").value.trim();
       const p = document.getElementById("authPass").value.trim();
       const msg = document.getElementById("authMsg");
+      msg.style.color = "#ef9a9a";
       if (!u || !p) { msg.textContent = "Enter both username and password."; return; }
       const users = JSON.parse(localStorage.getItem("scv_users") || "{}");
       if (isRegisterMode) {
@@ -301,10 +315,10 @@
       { name: "GAN 251 M Leap", cat: "2x2", value: 28, tier: "Flagship", demand: "8/10" },
       { name: "YJ MGC 2x2 Elite", cat: "2x2", value: 22, tier: "Mid-Range", demand: "8/10" },
       { name: "MoYu WeiPo WR S", cat: "2x2", value: 20, tier: "Mid-Range", demand: "7/10" },
-      { name: "QiYi MS 2x2", cat: "2x2", value: 8, tier: "Budget", demand: "6/10" },
+            { name: "QiYi MS 2x2", cat: "2x2", value: 8, tier: "Budget", demand: "6/10" },
       { name: "Cubicle DNM-37", cat: "Lube", value: 10, tier: "Speed", demand: "10/10" },
       { name: "SCS Martian", cat: "Lube", value: 10, tier: "Speed", demand: "9/10" },
-{ name: "Cubicle Weight 3", cat: "Lube", value: 8, tier: "Core", demand: "8/10" },
+      { name: "Cubicle Weight 3", cat: "Lube", value: 8, tier: "Core", demand: "8/10" },
       { name: "MoYu V1/V2 Lube", cat: "Lube", value: 5, tier: "Standard", demand: "6/10" },
       { name: "QiYi M2 Lube", cat: "Lube", value: 4, tier: "Budget", demand: "7/10" },
       { name: "SpeedStacks G5 Timer", cat: "Timer", value: 40, tier: "WCA", demand: "10/10" },
@@ -314,7 +328,9 @@
       { name: "YJ Pocket Timer", cat: "Timer", value: 10, tier: "Budget", demand: "5/10" }
     ];
 
-    let youItems = [], themItems = [], activeCategory = "All";
+    let youItems = [];
+    let themItems = [];
+    let activeCategory = "All";
     let tradePosts = [{ user: "Max Park", wca: "2012PARK01", have: "GAN V100 MagLev UV", want: "Tornado V3 Pioneer UV" }];
 
     function toggleMenu() {
@@ -400,31 +416,8 @@
       document.getElementById("postHave").value = ""; document.getElementById("postWant").value = ""; renderTrades();
     };
 
-    window.addEventListener("load", () => {
-      if (typeof Gun !== "undefined") {
-        const p1 = "https://" + ["gun-manhattan", "herokuapp", "com"].join(".") + "/gun";
-        const chatRoom = Gun([p1]).get("speedcube_values_global_chat_v1");
-        const seen = new Set();
-        chatRoom.map().on((msg, id) => {
-          if (!msg || !msg.text || seen.has(id)) return;
-          seen.add(id);
-          const box = document.getElementById("chatMessages");
-          const row = document.createElement("div"); row.style.background = "#222"; row.style.padding = "8px 12px"; row.style.borderRadius = "8px";
-          row.textContent = (msg.wca ? "[" + msg.wca + "] " : "") + msg.user + ": " + msg.text;
-          box.appendChild(row); box.scrollTop = box.scrollHeight;
-        });
-        const send = () => {
-          const inp = document.getElementById("chatInput");
-          if (!inp.value.trim()) return;
-          chatRoom.set({ user: currentUser.name, wca: currentUser.wca, text: inp.value.trim() });
-          inp.value = "";
-        };
-        document.getElementById("chatSendBtn").onclick = send;
-        document.getElementById("chatInput").onkeydown = e => { if (e.key === "Enter") send(); };
-      }
-    });
-
-    renderValues(); renderTrades();
+    renderValues();
+    renderTrades();
     if (currentUser) enterApp(currentUser);
     checkWcaReturn();
   </script>
